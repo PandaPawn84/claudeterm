@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "claudeterm"
+version = "0.1.0"
+description = "A cozy, themeable TUI that blends a Claude Desktop-style chat with Claude Code and a real shell."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "textual>=8.0",
+  "claude-agent-sdk>=0.2",
+  "pyte>=0.8",
+]
+
+[project.scripts]
+claudeterm = "claudeterm.app:main"
+ct = "claudeterm.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["claudeterm"]
