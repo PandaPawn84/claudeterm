@@ -50,7 +50,7 @@ SLASH_COMMANDS = {
     "/theme": "/theme <name>: switch theme (or list them)",
     "/bg": "/bg <name>: switch backdrop (or list them)",
     "/model": "/model <opus|sonnet|haiku|default>",
-    "/mode": "/mode <default|acceptEdits|plan|bypassPermissions>",
+    "/mode": "/mode <auto|default|acceptEdits|plan|bypassPermissions>",
     "/cost": "show this session's spend",
     "/context": "show context window usage",
     "/sessions": "toggle the sessions sidebar",
@@ -296,7 +296,7 @@ class Claudeterm(App):
             on_permission=self._on_permission,
             on_error=self._on_agent_error,
             model=self.cfg.get("model"),
-            permission_mode=self.cfg.get("permission_mode", "default"),
+            permission_mode=self.cfg.get("permission_mode", "auto"),
             on_cwd=lambda d: self.call_later(self.set_work_cwd, d, "claude"),
         )
         self.queue: asyncio.Queue = asyncio.Queue()
@@ -437,7 +437,7 @@ class Claudeterm(App):
         mode = self.agent.permission_mode
         style = {"bypassPermissions": "bold red", "plan": "bold cyan", "acceptEdits": "bold yellow"}.get(mode, "")
         r = Text()
-        short = {"default": "ask first", "acceptEdits": "auto-edit", "plan": "plan", "bypassPermissions": "yolo"}
+        short = {"auto": "auto", "default": "ask first", "acceptEdits": "auto-edit", "plan": "plan", "bypassPermissions": "yolo"}
         r.append(f"⏵⏵ {short.get(mode, mode)}", style=style)
         r.append(" · ", style="dim")
         r.append(self.model_name.replace("claude-", ""))
@@ -468,6 +468,7 @@ class Claudeterm(App):
             chat.add(Notice(Text(f"📂 You're in {short_path(path)} · Claude will work there from your next message")))
 
     _pending_shell_cd: str | None = None
+    _auto_unavailable_noted = False
 
     @work(thread=True, exclusive=True, group="cwd-poll")
     def _poll_shell_cwd_thread(self) -> None:
@@ -764,7 +765,7 @@ class Claudeterm(App):
             self.focused.write("\x1b[Z")
             return
         cur = self.agent.permission_mode
-        nxt = PERMISSION_MODES[(PERMISSION_MODES.index(cur) + 1) % len(PERMISSION_MODES)] if cur in PERMISSION_MODES else "default"
+        nxt = PERMISSION_MODES[(PERMISSION_MODES.index(cur) + 1) % len(PERMISSION_MODES)] if cur in PERMISSION_MODES else "auto"
         await self.run_mode(nxt)
 
     async def show_context(self) -> None:
@@ -943,6 +944,14 @@ class Claudeterm(App):
                 if model:
                     self.model_name = model
                 mode = msg.data.get("permissionMode")
+                wanted = self.agent.permission_mode
+                if wanted == "auto" and mode and mode != "auto" and not self._auto_unavailable_noted:
+                    # Auto mode isn't available everywhere (it depends on the plan and model).
+                    self._auto_unavailable_noted = True
+                    chat.add(Notice(Text(
+                        "Auto mode isn't available here, so Claude will ask before running commands or editing. "
+                        "Shift+Tab → auto-accept edits cuts down on prompts."
+                    )))
                 if mode in PERMISSION_MODES:
                     self.agent.permission_mode = mode
                 self.update_topbar()

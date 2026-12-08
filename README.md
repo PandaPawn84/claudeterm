@@ -115,7 +115,7 @@ claudeterm          # or: ct
 
 ![The welcome screen](docs/welcome.svg)
 
-Type what you want and press **Enter**. Claude reads, edits and runs things in that folder just like `claude` does, and you watch it happen in the chat. When it wants to do something that needs your OK, a card pins itself above the input box: press **y** to allow, **a** to always allow that for this session, or **n** to deny.
+Type what you want and press **Enter**. Claude reads, edits and runs things in that folder just like `claude` does, and you watch it happen in the chat. Everyday actions like running your code, tests and git just happen without asking. When Claude wants to do something risky, a card pins itself above the input box: press **y** to allow, **a** to always allow that for this session, or **n** to deny.
 
 Other ways to start:
 
@@ -140,16 +140,21 @@ Other ways to start:
 
 ### Approvals and permission modes
 
+claudeterm starts in Claude Code's **auto mode**, so you aren't asked about every little thing. Claude Code's own safety check looks at each action. The obvious ones go ahead without bothering you: running the project's code and tests, `ls`, `git status`, installing the project's declared dependencies, and editing files in the project. Only risky actions, like deleting things you didn't ask to delete, touching files outside the project, or sending data somewhere, get stopped or brought to you as an approval card.
+
 The approval card shows exactly what Claude wants to do. For edits that's a real diff, and for commands it's the command. It stays pinned until you answer, so it can't scroll away.
 
 **Shift+Tab** cycles the permission mode. The mode always shows in the top bar and under the input box.
 
 | Mode | What Claude may do without asking |
 |---|---|
-| ask before acting | read only, and ask for anything else (default) |
+| auto (asks only when risky) | anything Claude Code's safety check considers routine (default) |
+| ask before acting | read only. Every command and edit asks first |
 | auto-accept edits | edit files without asking, still ask before running commands |
 | plan mode | look around and plan, change nothing |
 | yolo (no prompts) | anything, no questions. Use it only where that's safe |
+
+Auto mode depends on your Claude plan and model. If it isn't available, claudeterm says so once and falls back to asking before acting. Your own Claude Code permission rules (in `~/.claude/settings.json` or the project's `.claude/settings.json`) still apply in every mode, and `claude auto-mode config` shows how auto mode is set up.
 
 ### Sessions
 
@@ -203,7 +208,7 @@ Start typing `/` and hints appear as you go.
 | `/theme <name>` | switch theme (no name lists them) |
 | `/bg <name>` | switch backdrop (`auto` follows the theme) |
 | `/model <opus\|sonnet\|haiku\|default>` | switch model |
-| `/mode <default\|acceptEdits\|plan\|bypassPermissions>` | switch permission mode |
+| `/mode <auto\|default\|acceptEdits\|plan\|bypassPermissions>` | switch permission mode |
 | `/cost` | what this session has cost so far |
 | `/context` | how full the context window is |
 | `/sessions` | toggle the sessions sidebar |
@@ -319,7 +324,7 @@ Settings are saved automatically to `~/.config/claudeterm/config.json` when you 
 | `backdrop` | `"auto"` | backdrop name, or `"auto"` to follow the theme |
 | `backdrop_fps` | `8` | backdrop animation speed. `0` stops it |
 | `model` | `null` | `"opus"`, `"sonnet"`, `"haiku"`, or `null` for Claude Code's default |
-| `permission_mode` | `"default"` | `default`, `acceptEdits`, `plan` or `bypassPermissions` |
+| `permission_mode` | `"auto"` | `auto`, `default` (ask before acting), `acceptEdits`, `plan` or `bypassPermissions` |
 | `show_thinking` | `true` | show Claude's thinking cards |
 | `sidebar` | `true` | sessions sidebar open at start |
 | `buddy` | `true` | show the pixel buddy |

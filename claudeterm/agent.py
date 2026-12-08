@@ -21,8 +21,12 @@ from claude_agent_sdk import (
 PermissionHandler = Callable[[str, dict[str, Any], ToolPermissionContext], Awaitable[PermissionResultAllow | PermissionResultDeny]]
 MessageHandler = Callable[[Any], None]
 
-PERMISSION_MODES = ["default", "acceptEdits", "plan", "bypassPermissions"]
+# "auto" is Claude Code's auto mode: its safety classifier approves routine actions (running
+# the project's code, git, tests, edits inside the project) and only stops or asks about risky
+# ones, like the Desktop app does. It's the default; "default" asks before every command or edit.
+PERMISSION_MODES = ["auto", "default", "acceptEdits", "plan", "bypassPermissions"]
 MODE_LABELS = {
+    "auto": "auto (asks only when risky)",
     "default": "ask before acting",
     "acceptEdits": "auto-accept edits",
     "plan": "plan mode",
@@ -40,7 +44,7 @@ class AgentSession:
         on_permission: PermissionHandler,
         on_error: Callable[[str], None],
         model: str | None = None,
-        permission_mode: str = "default",
+        permission_mode: str = "auto",
         on_cwd: Callable[[str], None] | None = None,
     ) -> None:
         self.on_cwd = on_cwd

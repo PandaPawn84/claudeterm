@@ -15,7 +15,7 @@ DEFAULTS: dict[str, Any] = {
     "backdrop": "auto",  # "auto" = the theme's own backdrop
     "backdrop_fps": 8,
     "model": None,  # None = Claude Code's default
-    "permission_mode": "default",
+    "permission_mode": "auto",
     "show_thinking": True,
     "sidebar": True,
     "buddy": True,
@@ -29,6 +29,16 @@ class Config(dict):
             self.update(json.loads(CONFIG_PATH.read_text()))
         except (OSError, ValueError):
             pass
+        self._migrate()
+
+    def _migrate(self) -> None:
+        # Before version 2, saving wrote every default, so "default" (ask before acting) is in
+        # everyone's file whether they picked it or not. Move those to the new default, auto.
+        if self.get("config_version", 1) < 2:
+            if self.get("permission_mode") == "default":
+                self["permission_mode"] = "auto"
+            self["config_version"] = 2
+            self.save()
 
     def save(self) -> None:
         try:
