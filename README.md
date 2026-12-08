@@ -12,8 +12,38 @@ It runs inside any terminal (Terminal.app, iTerm2, Ghostty, WezTerm, Kitty), or 
 
 ---
 
+## Why claudeterm?
+
+claudeterm doesn't replace Claude Code. It's a different front end for the same `claude`, with the same login, settings, permission rules, MCP servers, CLAUDE.md files and sessions. You can switch between the two at any time. What it changes is what it's like to sit with Claude Code for hours.
+
+**Compared with plain `claude` in your terminal**
+
+- **Approvals that stay put.** The approval card pins above the input box with a real diff, so it can't scroll away while Claude keeps talking.
+- **A chat you can scan.** Replies render as Markdown, your messages are bubbles, and each tool call is a one-line card you open only when you care. A long session reads like a conversation, not a wall of scrollback.
+- **Your shell is right there.** `!command` blocks and a full shell pane (Ctrl+T) share Claude's working folder, so you don't need a second tab to check `git status`. "Ask Claude about this" drops a command's output straight into your message.
+- **Sessions you can see.** A sidebar lists this folder's past conversations with their git branch, instead of picking IDs from `claude --resume`.
+- **Status at a glance.** Mode, model, cost and folder always show in the top bar, and you get a bell and a macOS notification when Claude needs you or finishes a long task.
+
+**Inside the terminal you already use, or instead of it**
+
+- **Inside it:** claudeterm is just a program, so it runs in Ghostty, iTerm2, WezTerm, Kitty or Terminal.app alongside your splits, tmux, fonts and keybindings. Nothing to give up.
+- **Instead of it:** if you mostly open a terminal to work with Claude, Claudeterm.app is a native window that does only that, with tabs, ⌘N, drag-a-folder-on-the-Dock and no other terminal needed.
+
+**Compared with other options**
+
+- **Claude Desktop** gives you a polished chat, but your shell lives somewhere else. claudeterm keeps the chat next to your terminal and your keyboard.
+- **AI terminals like Warp** build AI into the terminal itself, and that usually means an account, telemetry and a closed source app. claudeterm borrows the good parts (command blocks, a palette) and stays a small, open, local program with no login of its own and no telemetry.
+- **Other Claude Code GUIs** are usually separate desktop or web apps. claudeterm stays in the terminal, so it also works over SSH on a machine where it's installed.
+
+**And it's cozy on purpose.** Ten themes, animated backdrops and a pixel Claude who naps, walks and cheers sound like fluff. But if you spend all day in a tool, it matters that it feels nice.
+
+**When to stick with something else:** if you want Claude Code exactly as Anthropic ships it, use `claude`. Its newest features arrive there first, and claudeterm only gets them as the Agent SDK supports them. If you need Windows or Linux today, claudeterm is only tested on macOS. And if you mostly run Claude on Anthropic's cloud, the cloud support here is still a [preview](#cloud-sessions-preview-has-bugs).
+
+---
+
 ## Contents
 
+- [Why claudeterm?](#why-claudeterm)
 - [Pick an edition: Stable or Cloud Preview](#pick-an-edition-stable-or-cloud-preview)
 - [What you need](#what-you-need)
 - [Install](#install)
